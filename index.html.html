@@ -1,0 +1,1564 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Guidance Office Management</title>
+  <style>
+    :root{
+      --ink:#172b22;
+      --muted:#5f7469;
+      --line:#d5e4dc;
+      --bg:#e6f0ea;
+      --bg-accent:#eef6f1;
+      --surface:#ffffff;
+      --surface-soft:#f5faf7;
+      --sidebar-bg:#163026;
+      --sidebar-hover:#204235;
+      --sidebar-active:#2a5846;
+      --sidebar-ink:#d8eae1;
+      --brand:#246a49;
+      --brand-soft:#dff1e7;
+      --act-primary:#1f6f4a;
+      --act-edit:#1d4ed8;
+      --act-edit-soft:#dbeafe;
+      --act-neutral:#475569;
+      --act-neutral-soft:#f1f5f9;
+      --act-danger:#b91c1c;
+      --act-danger-soft:#fee2e2;
+      --warn-ink:#b45309;
+      --warn-soft:#fef3c7;
+      --done-ink:#15803d;
+      --done-soft:#dcfce7;
+    }
+    *{box-sizing:border-box}
+    body{
+      margin:0;
+      font-family:Inter,ui-sans-serif,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
+      color:var(--ink);
+      background:linear-gradient(145deg,var(--bg) 0%,var(--bg-accent) 55%,#dfece5 100%);
+      min-height:100vh;
+    }
+    button,input,select,textarea{font:inherit}
+
+    /* Layout */
+    .app{min-height:100vh;display:grid;grid-template-columns:240px 1fr}
+    aside.sidebar{
+      background:linear-gradient(180deg,var(--sidebar-bg) 0%,#11261e 100%);
+      border-right:1px solid #224436;
+      padding:24px 16px 20px;
+      display:flex;
+      flex-direction:column;
+      color:var(--sidebar-ink);
+    }
+    .brand{display:flex;align-items:center;gap:10px;height:38px;padding:0 10px;font-size:19px;font-weight:800;margin-bottom:24px;color:#ffffff}
+    .brand-mark{width:32px;height:32px;border-radius:9px;display:grid;place-items:center;background:linear-gradient(135deg,#52b788,#2d6a4f);color:#fff;box-shadow:0 2px 8px rgba(0,0,0,.2)}
+    .nav{display:grid;gap:5px}
+    .nav-item{height:42px;border-radius:9px;display:flex;align-items:center;gap:12px;padding:0 12px;color:#b8d4c6;text-decoration:none;font-size:14px;font-weight:600;cursor:pointer;transition:background .15s,color .15s}
+    .nav-item:hover{background:var(--sidebar-hover);color:#ffffff}
+    .nav-item.active{background:var(--sidebar-active);color:#ffffff;box-shadow:inset 3px 0 0 #74c69d}
+    .nav-item svg{width:18px;height:18px;flex-shrink:0}
+    .profile{margin-top:auto;border-top:1px solid #25483a;padding:16px 8px 0;display:flex;align-items:center;gap:10px}
+    .avatar{width:38px;height:38px;border-radius:50%;background:linear-gradient(145deg,#74c69d,#2d6a4f);border:2px solid rgba(255,255,255,.35)}
+    .profile strong{display:block;font-size:13px;color:#ffffff}
+    .profile span{font-size:11px;color:#9ec2b0}
+
+    main{padding:24px 30px 38px;min-width:0}
+    .topbar{min-height:46px;display:flex;align-items:center;justify-content:space-between;gap:14px;margin-bottom:18px}
+    .topbar h1{font-size:24px;margin:0;letter-spacing:-.4px;color:#13261e}
+    .top-actions{display:flex;gap:10px;align-items:center}
+    .search{width:270px;height:40px;border:1px solid var(--line);border-radius:10px;background:var(--surface);display:flex;align-items:center;gap:8px;padding:0 12px;color:var(--muted);box-shadow:0 1px 3px rgba(22,48,38,.05)}
+    .search span{cursor:pointer;user-select:none}
+    .search input{border:0;outline:0;width:100%;font-size:13px;color:var(--ink);background:transparent}
+
+    /* Color-coded Action Buttons */
+    .btn{height:38px;padding:0 14px;border-radius:9px;border:1px solid transparent;font-size:12px;font-weight:700;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:6px;transition:filter .15s,background .15s}
+    .btn:hover:not(:disabled){filter:brightness(.96)}
+    .btn:disabled{opacity:.48;cursor:not-allowed}
+    .btn-sm{height:28px;padding:0 10px;border-radius:7px;font-size:11px;font-weight:700;border:1px solid transparent;cursor:pointer;display:inline-flex;align-items:center;gap:4px}
+    .btn-sm:hover{filter:brightness(.95)}
+
+    .btn-primary{background:var(--act-primary);color:#fff;border-color:var(--act-primary)}
+    .btn-edit,.btn-sm.act-edit{background:var(--act-edit-soft);color:var(--act-edit);border-color:#bfdbfe}
+    .btn-neutral{background:var(--act-neutral-soft);color:var(--act-neutral);border-color:#cbd5e1}
+    .btn-danger{background:var(--act-danger-soft);color:var(--act-danger);border-color:#fecaca}
+
+    /* Stats & Cards */
+    .stats{display:grid;grid-template-columns:repeat(4,1fr);gap:16px}
+    .stat{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:16px 18px;box-shadow:0 2px 8px rgba(22,48,38,.04)}
+    .stat-top{display:flex;justify-content:space-between;align-items:center;color:var(--muted);font-size:12px;font-weight:600}
+    .stat-icon{width:34px;height:34px;border-radius:9px;display:grid;place-items:center;background:var(--brand-soft);color:var(--brand);font-size:15px}
+    .stat strong{display:block;font-size:26px;margin:10px 0 2px;color:#142820}
+    .stat small{color:var(--muted);font-size:11px}
+
+    .workspace{display:grid;grid-template-columns:minmax(0,1.72fr) 315px;gap:18px;margin-top:18px;align-items:start}
+    .card{background:var(--surface);border:1px solid var(--line);border-radius:12px;overflow:hidden;box-shadow:0 2px 10px rgba(22,48,38,.04)}
+    .card-head{min-height:60px;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:12px 18px;border-bottom:1px solid var(--line);background:var(--surface-soft)}
+    .card-head h2{font-size:14px;margin:0;font-weight:700;color:#162c23}
+    .card-head-actions{display:flex;gap:8px;flex-wrap:wrap}
+
+    /* Tables & Badges */
+    .table-wrap{overflow-x:auto}
+    table{width:100%;border-collapse:collapse}
+    th{height:40px;text-align:left;color:#5e7569;font-size:10px;font-weight:800;border-bottom:1px solid var(--line);text-transform:uppercase;letter-spacing:.4px;background:#fbfdfc}
+    td{height:54px;border-bottom:1px solid #ebf2ee;font-size:12px;vertical-align:middle}
+    th,td{padding:0 11px}
+    th:first-child,td:first-child{padding-left:18px}
+    th:last-child,td:last-child{padding-right:18px}
+    tr:hover td{background:#f9fcfa}
+    tr.editing-row td{background:#eff6ff}
+
+    .status{display:inline-block;border-radius:20px;padding:4px 11px;background:var(--done-soft);color:var(--done-ink);font-size:10px;font-weight:800;letter-spacing:.2px;white-space:nowrap}
+    .status.orange,.status.pending,.status.review{background:var(--warn-soft);color:var(--warn-ink)}
+
+    .v-count{display:inline-flex;align-items:center;border-radius:12px;padding:3px 9px;font-size:10px;font-weight:800;white-space:nowrap}
+    .v-count.low{background:var(--act-neutral-soft);color:var(--act-neutral)}
+    .v-count.mid{background:var(--warn-soft);color:var(--warn-ink)}
+    .v-count.high{background:var(--act-danger-soft);color:var(--act-danger)}
+
+    /* Clickable Status Selector in Appointment Table */
+    .status-toggle-group{display:inline-flex;align-items:center;gap:5px}
+    .status-choice-btn{
+      border-radius:20px;
+      padding:4px 10px;
+      font-size:10px;
+      font-weight:800;
+      cursor:pointer;
+      border:1px solid transparent;
+      opacity:.45;
+      transition:opacity .15s,transform .1s,box-shadow .15s;
+      white-space:nowrap;
+    }
+    .status-choice-btn:hover{opacity:.85}
+    .status-choice-btn.choice-pending{background:var(--warn-soft);color:var(--warn-ink);border-color:#fde68a}
+    .status-choice-btn.choice-completed{background:var(--done-soft);color:var(--done-ink);border-color:#bbf7d0}
+    .status-choice-btn.active{opacity:1;box-shadow:0 0 0 2px rgba(22,48,38,.14)}
+
+    .empty{text-align:center;color:var(--muted);height:110px!important}
+
+    /* Forms */
+    .form-card{padding:18px}
+    .form-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+    .field{display:grid;gap:5px}
+    .field.full{grid-column:1/-1}
+    .field label{font-size:11px;font-weight:700;color:#475d52}
+    .field input,.field select,.field textarea{border:1px solid var(--line);border-radius:8px;background:#fff;color:var(--ink);font:inherit;font-size:12px}
+    .field input,.field select{height:38px;padding:0 10px}
+    .field input:focus,.field select:focus,.field textarea:focus{outline:none;border-color:#40916c;box-shadow:0 0 0 3px var(--brand-soft)}
+    .form-actions{display:flex;gap:8px;margin-top:14px;flex-wrap:wrap}
+    .helper-note{font-size:11px;color:var(--muted);margin:10px 0 0}
+
+    /* Views & Sections */
+    .view{display:none}
+    .view.active{display:block}
+    .dashboard-view.active{display:grid}
+    @media(max-width:1050px){.dashboard-view.active.workspace{grid-template-columns:1fr}}
+
+    .two-col{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+    .panel-body{padding:18px}
+    .textarea{width:100%;min-height:112px;border:1px solid var(--line);border-radius:8px;padding:10px;resize:vertical;font:inherit;font-size:12px}
+    .analysis-box{border:1px solid var(--line);border-radius:9px;padding:12px;background:var(--surface-soft);min-height:92px;font-size:12px;margin-top:12px}
+    .analysis-box strong{display:block;margin-bottom:6px;color:var(--ink)}
+
+    /* Reports Top Violations */
+    .report-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;padding:18px}
+    .report-grid .stat{height:auto;box-shadow:none;background:var(--surface-soft)}
+    .trend-item{margin-bottom:12px}
+    .trend-item:last-child{margin-bottom:0}
+    .trend-meta{display:flex;justify-content:space-between;font-size:12px;font-weight:700;margin-bottom:5px;color:#1b3329}
+    .trend-bar-track{height:8px;border-radius:999px;background:#e4efe9;overflow:hidden}
+    .trend-bar-fill{height:100%;border-radius:999px;background:linear-gradient(90deg,#2d6a4f,#52b788)}
+
+    .settings-card{max-width:560px}
+    .settings-body{padding:20px}
+    .settings-body .field{margin-bottom:14px}
+
+    /* AI Assistant */
+    .ai-badge{display:inline-flex;align-items:center;gap:5px;border-radius:20px;background:var(--brand-soft);color:var(--brand);padding:4px 9px;font-size:10px;font-weight:800;margin-left:8px}
+    .ai-badge::before{content:"✦"}
+    .chat-card{height:560px;display:flex;flex-direction:column}
+    .chat-messages{flex:1;overflow:auto;padding:16px;background:var(--surface-soft)}
+    .chat-message{max-width:88%;margin:8px 0;padding:11px 14px;border-radius:11px;font-size:12px;line-height:1.58}
+    .chat-message.user{margin-left:auto;background:var(--act-primary);color:#fff}
+    .chat-message.bot{background:#fff;color:var(--ink);border:1px solid var(--line);box-shadow:0 1px 4px rgba(22,48,38,.04)}
+    .chat-section-title{display:block;font-weight:800;color:#142820;margin-top:9px;margin-bottom:3px}
+    .chat-section-title:first-child{margin-top:0}
+    .chat-quick-actions{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px;padding-top:8px;border-top:1px dashed var(--line)}
+    .chat-quick-btn{border:1px solid #95c9af;background:var(--brand-soft);color:var(--brand);border-radius:7px;padding:4px 8px;font-size:10px;font-weight:700;cursor:pointer}
+    .chat-quick-btn:hover{background:#cde9da}
+    .chat-input{display:flex;gap:8px;padding:12px;border-top:1px solid var(--line);background:#fff}
+    .chat-input input{flex:1;height:38px;border:1px solid var(--line);border-radius:8px;padding:0 10px;font-size:12px}
+    .suggestions{display:flex;flex-wrap:wrap;gap:7px;padding:9px 14px;border-top:1px solid var(--line);background:#f9fcfa}
+    .suggestion{border:1px solid #b5d5c4;background:#fff;color:var(--brand);border-radius:20px;padding:5px 10px;font-size:10px;font-weight:700;cursor:pointer;transition:background .15s}
+    .suggestion:hover{background:var(--brand-soft)}
+
+    /* Login */
+    .login-screen{position:fixed;inset:0;z-index:20;background:linear-gradient(145deg,#d8eae0 0%,#ebf4ef 55%,#d2e6dc 100%);display:grid;place-items:center;padding:20px}
+    .login-card{width:min(390px,100%);background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:26px;box-shadow:0 16px 40px rgba(22,48,38,.14)}
+    .login-card .brand{color:var(--ink)}
+    .login-card h1{font-size:21px;margin:0 0 6px}
+    .login-card p{color:var(--muted);font-size:12px}
+    .login-card .field{margin:14px 0}
+    .login-error{color:var(--act-danger);font-size:12px;min-height:18px;margin-bottom:6px}
+
+    @media print{
+      aside.sidebar,.topbar,.btn,.btn-sm,.chat-input,.suggestions,.form-card,.login-screen{display:none!important}
+      body{background:#fff!important}
+      main{padding:0!important}
+      .card{box-shadow:none!important;border:1px solid #cbd5e1!important}
+    }
+
+    @media(max-width:1050px){.workspace,.two-col{grid-template-columns:1fr}.stats{grid-template-columns:repeat(2,1fr)}}
+    @media(max-width:700px){
+      .app{grid-template-columns:72px 1fr}
+      aside.sidebar{padding:18px 10px}
+      .brand span,.nav-item span,.profile div{display:none}
+      .nav-item{justify-content:center;padding:0}
+      .profile{justify-content:center}
+      .brand{padding:0;justify-content:center}
+      .topbar{flex-wrap:wrap}
+      .topbar h1{font-size:20px}
+      .search{width:100%;max-width:210px}
+      main{padding:18px 14px}
+      .stats,.report-grid{grid-template-columns:1fr}
+      .form-grid{grid-template-columns:1fr}
+      .field.full{grid-column:auto}
+    }
+  </style>
+</head>
+<body>
+  <div class="login-screen" id="loginScreen">
+    <form class="login-card" id="loginForm">
+      <div class="brand" style="padding:0;margin:0 0 16px"><div class="brand-mark">G</div><span>Guidance</span></div>
+      <h1>Administrator sign in</h1>
+      <p>Sign in to manage guidance office records and parent appointments.</p>
+      <div class="field"><label for="loginUser">Username</label><input id="loginUser" autocomplete="username" required></div>
+      <div class="field"><label for="loginPassword">Password</label><input id="loginPassword" type="password" autocomplete="current-password" required></div>
+      <div class="login-error" id="loginError" role="alert"></div>
+      <button class="btn btn-primary" type="submit">Sign in</button>
+      <p style="margin-top:12px">Demo access: admin / admin123</p>
+    </form>
+  </div>
+
+  <div class="app">
+    <aside class="sidebar">
+      <div class="brand"><div class="brand-mark">G</div><span>Guidance</span></div>
+      <nav class="nav">
+        <a class="nav-item active" data-view="dashboard" href="#dashboard">
+          <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>
+          <span>Dashboard</span>
+        </a>
+        <a class="nav-item" data-view="students" href="#students">
+          <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+          <span>Students</span>
+        </a>
+        <a class="nav-item" data-view="ai" href="#ai">
+          <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M8 9h8M8 13h5"/><circle cx="18" cy="16" r="2"/></svg>
+          <span>AI Assistant</span>
+        </a>
+        <a class="nav-item" data-view="appointments" href="#appointments">
+          <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 10h18"/></svg>
+          <span>Appointments</span>
+        </a>
+        <a class="nav-item" data-view="reports" href="#reports">
+          <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M3 3v18h18"/><path d="m7 16 4-4 3 3 5-7"/></svg>
+          <span>Reports</span>
+        </a>
+        <a class="nav-item" data-view="settings" href="#settings">
+          <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06-1.42 1.42-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V20h-2v-.08a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06-1.42-1.42.06-.06A1.65 1.65 0 0 0 9.6 15a1.65 1.65 0 0 0-1.51-1H8v-2h.09A1.65 1.65 0 0 0 9.6 10a1.65 1.65 0 0 0-.33-1.82l-.06-.06-1.42-1.42.06.06A1.65 1.65 0 0 0 12.51 7a1.65 1.65 0 0 0 1-1.51V5h2v.49A1.65 1.65 0 0 0 16.51 7a1.65 1.65 0 0 0 1.82-.33l.06-.06 1.42 1.42-.06.06A1.65 1.65 0 0 0 19.4 10a1.65 1.65 0 0 0 1.51 1H21v2h-.09A1.65 1.65 0 0 0 19.4 15z"/></svg>
+          <span>Settings</span>
+        </a>
+      </nav>
+      <div class="profile"><div class="avatar"></div><div><strong>Guidance Staff</strong><span>Administrator</span></div></div>
+    </aside>
+
+    <main>
+      <div class="topbar">
+        <h1 id="pageTitle">Guidance Office</h1>
+        <div class="top-actions">
+          <div class="search" id="searchBox" style="display:none">
+            <span id="searchBtn" title="Search">⌕</span>
+            <input id="searchInput" placeholder="Search records" />
+          </div>
+        </div>
+      </div>
+
+      <!-- Dashboard Stats -->
+      <section class="stats view dashboard-view active">
+        <article class="stat"><div class="stat-top"><span>Total Records</span><div class="stat-icon">▤</div></div><strong id="totalCount">0</strong><small>Student cases</small></article>
+        <article class="stat"><div class="stat-top"><span>Pending</span><div class="stat-icon">◷</div></div><strong id="pendingCount">0</strong><small>Pending cases</small></article>
+        <article class="stat"><div class="stat-top"><span>Completed</span><div class="stat-icon">✓</div></div><strong id="resolvedCount">0</strong><small>Completed cases</small></article>
+        <article class="stat"><div class="stat-top"><span>Under Review</span><div class="stat-icon">◎</div></div><strong id="reviewCount">0</strong><small>Under review</small></article>
+      </section>
+
+      <!-- Dashboard Workspace -->
+      <section class="workspace view dashboard-view active">
+        <article class="card" id="records">
+          <div class="card-head">
+            <h2>Student Records</h2>
+            <div class="card-head-actions">
+              <button class="btn btn-danger" id="deleteAllBtn">Delete All</button>
+            </div>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>#</th><th>Name</th><th>Grade/Class</th><th>Violation</th><th>Punishment</th><th>Date</th><th>Status</th><th>Edit</th></tr></thead>
+              <tbody id="tableBody"></tbody>
+            </table>
+          </div>
+        </article>
+
+        <aside class="card form-card">
+          <div class="card-head" style="margin:-18px -18px 16px;background:var(--surface-soft)">
+            <h2 id="formTitle">Add Student Record</h2>
+          </div>
+          <div class="form-grid">
+            <div class="field full"><label>Student Name</label><input id="nameInput" type="text" placeholder="Enter student name"></div>
+            <div class="field full"><label>Grade/Class</label><input id="gradeInput" type="text" placeholder="Enter grade or class"></div>
+            <div class="field full"><label>Violation or Reason</label><input id="violationInput" type="text" placeholder="Describe the violation"></div>
+            <div class="field full"><label>Punishment / Action</label><input id="punishmentInput" type="text" placeholder="Enter required action"></div>
+            <div class="field"><label>Date</label><input id="dateInput" type="date"></div>
+            <div class="field"><label>Status</label><select id="statusInput"><option>Pending</option><option>Under Review</option><option>Completed</option></select></div>
+          </div>
+          <div class="form-actions">
+            <button class="btn btn-primary" id="addBtn">Add Record</button>
+            <button class="btn btn-edit" id="updateBtn" disabled>Update</button>
+            <button class="btn btn-neutral" id="clearBtn">Clear</button>
+          </div>
+        </aside>
+      </section>
+
+      <!-- Students View -->
+      <section class="workspace view" id="studentsView" style="grid-template-columns:1fr">
+        <article class="card">
+          <div class="card-head"><h2>Student Records</h2></div>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>#</th><th>Name</th><th>Violation Count</th><th>Grade/Class</th><th>Violation</th><th>Punishment</th><th>Date</th><th>Status</th></tr></thead>
+              <tbody id="studentTableBody"></tbody>
+            </table>
+          </div>
+        </article>
+      </section>
+
+      <!-- AI Assistant View -->
+      <section class="view" id="aiView">
+        <article class="card chat-card">
+          <div class="card-head">
+            <div style="display:flex;align-items:center"><h2>AI Guidance Office Assistant</h2><span class="ai-badge">Full system analyzer</span></div>
+            <div class="card-head-actions">
+              <button class="btn btn-neutral" id="refreshChatBtn">Refresh</button>
+              <button class="btn btn-danger" id="clearChatBtn">Clear chat</button>
+            </div>
+          </div>
+          <div class="chat-messages" id="chatMessages">
+            <div class="chat-message bot">
+              <span class="chat-section-title">Hello! Here is how I can help with your system:</span>
+              • <strong>Dashboard & Students:</strong> Ask how the Dashboard summary cards, record form, Edit/Update, or Students violation-count badges work.<br>
+              • <strong>Navigation & Tabs:</strong> Ask how to switch across Dashboard, Students, AI Assistant, Appointments, Reports, and Settings.<br>
+              • <strong>Appointments & Settings:</strong> Check parent conferences, SMS workflow, admin display name, and default status settings.<br>
+              • <strong>Reminder:</strong> This assistant does not replace professional counseling or clinical/medical diagnosis. If there is an immediate safety concern, contact a trusted adult or local emergency services right away.
+            </div>
+          </div>
+          <div class="suggestions" aria-label="Suggested questions">
+            <button type="button" class="suggestion" data-question="How does the Dashboard work?">Dashboard guide</button>
+            <button type="button" class="suggestion" data-question="How does the Students view and violation count badge work?">Students view</button>
+            <button type="button" class="suggestion" data-question="How do I navigate between tabs and sections?">Navigation & tabs</button>
+            <button type="button" class="suggestion" data-question="How do I change the admin name in Settings?">Admin name & Settings</button>
+            <button type="button" class="suggestion" data-question="Analyze everything about the system">Full system analysis</button>
+            <button type="button" class="suggestion" data-question="Who has the most violations?">Repeat offenders</button>
+            <button type="button" class="suggestion" data-question="Show pending parent appointments">Pending appointments</button>
+            <button type="button" class="suggestion" data-question="How do I schedule an appointment and send an SMS to parents?">Appointments & SMS</button>
+            <button type="button" class="suggestion" data-question="Where is data saved and how do I export CSV?">Storage & CSV export</button>
+          </div>
+          <div class="chat-input">
+            <input id="chatInput" placeholder="Ask about Dashboard, Students, navigation, appointments, or settings..." autocomplete="off">
+            <button type="button" class="btn btn-primary" id="chatSendBtn">Send</button>
+          </div>
+        </article>
+      </section>
+
+      <!-- Appointments View -->
+      <section class="view" id="appointmentsView">
+        <div class="two-col">
+          <article class="card">
+            <div class="card-head">
+              <h2 id="apptCardTitle">Schedule Appointment of Parents</h2>
+              <button class="btn btn-neutral" id="refreshAppointmentsFormBtn">Clear / Refresh</button>
+            </div>
+            <div class="panel-body">
+              <div class="form-grid">
+                <div class="field"><label>Student name</label><input id="apptStudent" placeholder="Enter student name"></div>
+                <div class="field"><label>Grade / Section</label><input id="apptGrade" placeholder="e.g., Grade 10 - Narra"></div>
+                <div class="field full"><label>Major violation</label><input id="apptViolation" placeholder="Enter major violation (e.g., Bullying, Vandalism, Truancy)"></div>
+                <div class="field"><label>Parent / Guardian name</label><input id="apptParentName" placeholder="e.g., Maria Santos"></div>
+                <div class="field"><label>Parent phone number</label><input id="apptParentPhone" type="tel" placeholder="e.g., 09171234567"></div>
+                <div class="field"><label>Appointment date</label><input id="apptDate" type="date"></div>
+                <div class="field"><label>Appointment time</label><input id="apptTime" type="time"></div>
+                <div class="field full"><label>Office / Meeting location</label><input id="apptLocation" placeholder="Guidance Office" value="Guidance Office"></div>
+              </div>
+              <div class="form-actions">
+                <button class="btn btn-primary" id="requestApptBtn">Save Schedule</button>
+                <button class="btn btn-edit" id="generateSmsBtn">Generate Parent SMS</button>
+              </div>
+              <p class="helper-note">Sa Status column ng table, pwedeng pindutin ng Guidance ang <strong>Pending</strong> (orange) o <strong>Completed</strong> (green).</p>
+            </div>
+          </article>
+
+          <article class="card">
+            <div class="card-head"><h2>Parent Phone Message Preview</h2></div>
+            <div class="panel-body">
+              <div class="field">
+                <label for="smsMessageBox">Message para sa magulang</label>
+                <textarea id="smsMessageBox" class="textarea" placeholder="Piliin o i-save ang schedule, tapos i-click ang Generate Parent SMS o Send via Phone..."></textarea>
+              </div>
+              <div class="form-actions">
+                <button class="btn btn-primary" id="sendSmsNowBtn">Send via Phone (SMS)</button>
+                <button class="btn btn-neutral" id="copySmsBtn">Copy Message</button>
+              </div>
+              <div id="suggestedTimes" class="analysis-box">Select a date to check available conference time slots.</div>
+            </div>
+          </article>
+        </div>
+
+        <article class="card" style="margin-top:18px">
+          <div class="card-head"><h2>Parent Appointments Schedule</h2></div>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>Student</th><th>Grade/Section</th><th>Major Violation</th><th>Parent & Phone</th><th>Date & Time</th><th>Status</th></tr></thead>
+              <tbody id="apptTableBody"></tbody>
+            </table>
+          </div>
+        </article>
+      </section>
+
+      <!-- Reports View -->
+      <section class="view" id="reportsView">
+        <article class="card">
+          <div class="card-head">
+            <h2>Guidance Reports</h2>
+            <div class="card-head-actions">
+              <button class="btn btn-neutral" id="printReportBtn">Print Report</button>
+              <button class="btn btn-edit" id="exportBtn">Export CSV</button>
+            </div>
+          </div>
+          <div class="report-grid">
+            <div class="stat"><span>Total records</span><strong id="reportTotal">0</strong></div>
+            <div class="stat"><span>Completed rate</span><strong id="reportRate">0%</strong></div>
+            <div class="stat"><span>Most common status</span><strong id="reportTop">—</strong></div>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>Status</th><th>Cases</th><th>Share</th></tr></thead>
+              <tbody id="reportBody"></tbody>
+            </table>
+          </div>
+        </article>
+
+        <article class="card" style="margin-top:18px">
+          <div class="card-head"><h2>Top Violations</h2></div>
+          <div class="panel-body" id="topViolationsBox">
+            <p style="color:var(--muted);font-size:12px;margin:0">No violation data available yet.</p>
+          </div>
+        </article>
+      </section>
+
+      <!-- Settings View -->
+      <section class="view" id="settingsView">
+        <div class="card settings-card">
+          <div class="card-head"><h2>Administrator Settings</h2></div>
+          <div class="settings-body">
+            <div class="field"><label for="adminNameInput">Display name</label><input id="adminNameInput" placeholder="Guidance Staff"></div>
+            <div class="field"><label for="defaultStatusInput">Default status for new records</label><select id="defaultStatusInput"><option>Pending</option><option>Under Review</option><option>Completed</option></select></div>
+            <div class="form-actions">
+              <button class="btn btn-primary" id="saveSettingsBtn">Save settings</button>
+              <button class="btn btn-danger" id="logoutBtn">Sign out</button>
+            </div>
+            <span id="settingsSaved" style="color:var(--act-primary);font-size:12px;font-weight:700;display:inline-block;margin-top:10px"></span>
+            <p style="color:var(--muted);font-size:11px;margin-top:16px">Data is stored in this browser. Demo sign-in is not suitable for production security.</p>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+<script>
+const storageKey='guidanceOfficeRecords';
+let records=[],editId=null;
+const $=id=>document.getElementById(id);
+const formFieldIds=['name','grade','violation','punishment','date','status'];
+
+function load(){
+  try{records=JSON.parse(localStorage.getItem(storageKey))||[]}catch{records=[]}
+}
+
+function save(){
+  localStorage.setItem(storageKey,JSON.stringify(records));
+}
+
+function clearForm(){
+  formFieldIds.forEach(id=>{
+    const el=$(id+'Input');
+    if(el)el.value='';
+  });
+  $('statusInput').value='Pending';
+  $('dateInput').value='';
+  editId=null;
+  $('updateBtn').disabled=true;
+  $('addBtn').disabled=false;
+  $('formTitle').textContent='Add Student Record';
+  render();
+}
+
+function escapeHtml(v){
+  const d=document.createElement('div');
+  d.textContent=v==null?'':v;
+  return d.innerHTML;
+}
+
+function normalizeStatus(s){
+  const v=String(s||'').trim().toLowerCase();
+  if(v==='completed'||v==='resolved')return'Completed';
+  if(v==='under review'||v==='review')return'Under Review';
+  return'Pending';
+}
+
+function statusClass(s){
+  return normalizeStatus(s)==='Completed'?'':'orange';
+}
+
+function renderStatusBadgeHtml(statusValue){
+  const label=normalizeStatus(statusValue);
+  const badgeClass=statusClass(label);
+  return `<span class="status ${badgeClass}">${escapeHtml(label)}</span>`;
+}
+
+function getStudentKey(name){
+  return String(name||'').trim().toLowerCase().replace(/\s+/g,' ');
+}
+
+function getViolationCountsMap(){
+  const map=new Map();
+  records.forEach(r=>{
+    const key=getStudentKey(r.name);
+    if(!key)return;
+    map.set(key,(map.get(key)||0)+1);
+  });
+  return map;
+}
+
+function renderViolationBadgeHtml(studentName,countsMap){
+  const count=countsMap.get(getStudentKey(studentName))||1;
+  const cls=count>=3?'high':count===2?'mid':'low';
+  const label=count===1?'1 Violation':`${count} Violations`;
+  return `<span class="v-count ${cls}" title="Total recorded violations for this student">${label}</span>`;
+}
+
+function renderAppointmentStatusButtonsHtml(statusValue,idx){
+  const current=normalizeStatus(statusValue)==='Completed'?'Completed':'Pending';
+  const pendingActive=current==='Pending'?'active':'';
+  const completedActive=current==='Completed'?'active':'';
+  return `
+    <div class="status-toggle-group" role="group" aria-label="Appointment status">
+      <button type="button" class="status-choice-btn choice-pending ${pendingActive}" data-appt-status="Pending" data-idx="${idx}">Pending</button>
+      <button type="button" class="status-choice-btn choice-completed ${completedActive}" data-appt-status="Completed" data-idx="${idx}">Completed</button>
+    </div>
+  `;
+}
+
+function summary(){
+  const counts={Pending:0,'Under Review':0,Completed:0};
+  const violationFreq=new Map();
+
+  records.forEach(r=>{
+    const st=normalizeStatus(r.status);
+    counts[st]+=1;
+
+    const vLabel=String(r.violation||'').trim();
+    if(vLabel){
+      const vKey=vLabel.toLowerCase();
+      violationFreq.set(vKey,{label:vLabel,count:(violationFreq.get(vKey)?.count||0)+1});
+    }
+  });
+
+  $('totalCount').textContent=records.length;
+  $('pendingCount').textContent=counts.Pending;
+  $('resolvedCount').textContent=counts.Completed;
+  $('reviewCount').textContent=counts['Under Review'];
+  $('reportTotal').textContent=records.length;
+  $('reportRate').textContent=records.length?Math.round(counts.Completed/records.length*100)+'%':'0%';
+  const top=Object.entries(counts).sort((a,b)=>b[1]-a[1])[0];
+  $('reportTop').textContent=records.length&&top[1]?top[0]:'—';
+  $('reportBody').innerHTML=Object.entries(counts).map(([s,n])=>`<tr><td>${escapeHtml(s)}</td><td>${n}</td><td>${records.length?Math.round(n/records.length*100):0}%</td></tr>`).join('');
+
+  const topViolations=Array.from(violationFreq.values()).sort((a,b)=>b.count-a.count).slice(0,5);
+  const maxV=topViolations[0]?.count||1;
+  const vBox=$('topViolationsBox');
+  if(vBox){
+    vBox.innerHTML=topViolations.length
+      ?topViolations.map((v,idx)=>{
+        const pct=Math.max(12,Math.round((v.count/maxV)*100));
+        const tag=idx===0?' (Highest)':'';
+        return `
+          <div class="trend-item">
+            <div class="trend-meta"><span>${escapeHtml(v.label)}${tag}</span><span>${v.count} ${v.count===1?'case':'cases'}</span></div>
+            <div class="trend-bar-track"><div class="trend-bar-fill" style="width:${pct}%"></div></div>
+          </div>
+        `;
+      }).join('')
+      :'<p style="color:var(--muted);font-size:12px;margin:0">No violation data available yet.</p>';
+  }
+}
+
+function buildStudentRecordRowHtml(r,i,countsMap){
+  return `
+    <td>${i+1}</td>
+    <td><strong>${escapeHtml(r.name)}</strong></td>
+    <td>${renderViolationBadgeHtml(r.name,countsMap)}</td>
+    <td>${escapeHtml(r.grade)}</td>
+    <td>${escapeHtml(r.violation)}</td>
+    <td>${escapeHtml(r.punishment)}</td>
+    <td>${escapeHtml(r.date)}</td>
+    <td>${renderStatusBadgeHtml(r.status)}</td>
+  `;
+}
+
+function buildDashboardRecordRowHtml(r,i){
+  return `
+    <td>${i+1}</td>
+    <td><strong>${escapeHtml(r.name)}</strong></td>
+    <td>${escapeHtml(r.grade)}</td>
+    <td>${escapeHtml(r.violation)}</td>
+    <td>${escapeHtml(r.punishment)}</td>
+    <td>${escapeHtml(r.date)}</td>
+    <td>${renderStatusBadgeHtml(r.status)}</td>
+    <td><button type="button" class="btn-sm act-edit" data-action="edit" data-id="${escapeHtml(r.id)}">Edit</button></td>
+  `;
+}
+
+function renderStudentRows(items=records){
+  const body=$('studentTableBody');
+  if(!body)return;
+  const countsMap=getViolationCountsMap();
+  body.innerHTML=items.length?'':'<tr><td colspan="8" class="empty">No student records found</td></tr>';
+  items.forEach((r,i)=>{
+    const tr=document.createElement('tr');
+    tr.innerHTML=buildStudentRecordRowHtml(r,i,countsMap);
+    body.appendChild(tr);
+  });
+}
+
+function render(items=records){
+  $('tableBody').innerHTML='';
+  if(!items.length){
+    $('tableBody').innerHTML='<tr><td colspan="8" class="empty">No student records found</td></tr>';
+  }else{
+    items.forEach((r,i)=>{
+      const tr=document.createElement('tr');
+      if(editId&&r.id===editId)tr.classList.add('editing-row');
+      tr.innerHTML=buildDashboardRecordRowHtml(r,i);
+      $('tableBody').appendChild(tr);
+    });
+  }
+  summary();
+  renderStudentRows(items);
+}
+
+function add(){
+  const values={
+    name:$('nameInput').value.trim(),
+    grade:$('gradeInput').value.trim(),
+    violation:$('violationInput').value.trim(),
+    punishment:$('punishmentInput').value.trim(),
+    date:$('dateInput').value||new Date().toISOString().slice(0,10),
+    status:normalizeStatus($('statusInput').value)
+  };
+  if(!values.name||!values.violation||!values.punishment){
+    alert('Please enter student name, violation, and punishment.');
+    return;
+  }
+  records.push({...values,id:Date.now().toString()});
+  save();
+  clearForm();
+}
+
+function edit(id){
+  const r=records.find(x=>x.id===id);
+  if(!r)return;
+  $('nameInput').value=r.name;
+  $('gradeInput').value=r.grade;
+  $('violationInput').value=r.violation;
+  $('punishmentInput').value=r.punishment;
+  $('dateInput').value=r.date;
+  $('statusInput').value=normalizeStatus(r.status);
+  editId=id;
+  $('updateBtn').disabled=false;
+  $('addBtn').disabled=true;
+  $('formTitle').textContent='Edit Student Record';
+  render();
+  $('nameInput').focus();
+}
+
+function update(){
+  const r=records.find(x=>x.id===editId);
+  if(!r)return;
+  const name=$('nameInput').value.trim();
+  const violation=$('violationInput').value.trim();
+  const punishment=$('punishmentInput').value.trim();
+  if(!name||!violation||!punishment){
+    alert('Please enter student name, violation, and punishment.');
+    return;
+  }
+  r.name=name;
+  r.grade=$('gradeInput').value.trim();
+  r.violation=violation;
+  r.punishment=punishment;
+  r.date=$('dateInput').value||r.date;
+  r.status=normalizeStatus($('statusInput').value);
+  save();
+  clearForm();
+}
+
+$('addBtn').addEventListener('click',add);
+$('updateBtn').addEventListener('click',update);
+$('clearBtn').addEventListener('click',clearForm);
+$('deleteAllBtn').addEventListener('click',()=>{
+  if(records.length&&confirm('Delete all student records?')){
+    records=[];
+    save();
+    clearForm();
+  }
+});
+
+$('tableBody').addEventListener('click',e=>{
+  const btn=e.target.closest('button[data-action="edit"]');
+  if(!btn)return;
+  edit(btn.dataset.id);
+});
+
+$('loginForm').addEventListener('submit',e=>{
+  e.preventDefault();
+  if($('loginUser').value.trim()==='admin'&&$('loginPassword').value==='admin123'){
+    sessionStorage.setItem('guidanceAdminSignedIn','1');
+    $('loginScreen').style.display='none';
+  }else{
+    $('loginError').textContent='Invalid username or password.';
+  }
+});
+
+if(sessionStorage.getItem('guidanceAdminSignedIn')==='1')$('loginScreen').style.display='none';
+
+function loadSettings(){
+  let s={};
+  try{s=JSON.parse(localStorage.getItem('guidanceOfficeSettings'))||{}}catch{}
+  $('adminNameInput').value=s.name||'Guidance Staff';
+  $('defaultStatusInput').value=normalizeStatus(s.defaultStatus||'Pending');
+  document.querySelector('.profile strong').textContent=s.name||'Guidance Staff';
+  $('statusInput').value=normalizeStatus(s.defaultStatus||'Pending');
+}
+
+loadSettings();
+
+$('saveSettingsBtn').addEventListener('click',()=>{
+  localStorage.setItem('guidanceOfficeSettings',JSON.stringify({
+    name:$('adminNameInput').value.trim()||'Guidance Staff',
+    defaultStatus:normalizeStatus($('defaultStatusInput').value)
+  }));
+  loadSettings();
+  $('settingsSaved').textContent='Saved';
+  setTimeout(()=>$('settingsSaved').textContent='',2000);
+});
+
+$('logoutBtn').addEventListener('click',()=>{
+  sessionStorage.removeItem('guidanceAdminSignedIn');
+  $('loginScreen').style.display='grid';
+  $('loginPassword').value='';
+});
+
+$('printReportBtn')?.addEventListener('click',()=>window.print());
+
+$('exportBtn').addEventListener('click',()=>{
+  const q=v=>'"'+String(v??'').replaceAll('"','""')+'"';
+  const csv=[
+    ['Name','Grade/Class','Violation','Punishment','Date','Status'].map(q).join(','),
+    ...records.map(r=>[r.name,r.grade,r.violation,r.punishment,r.date,normalizeStatus(r.status)].map(q).join(','))
+  ].join('\r\n');
+  const a=document.createElement('a');
+  a.href=URL.createObjectURL(new Blob(['\ufeff'+csv],{type:'text/csv;charset=utf-8'}));
+  a.download='guidance-records.csv';
+  a.click();
+  URL.revokeObjectURL(a.href);
+});
+
+const readLocal=(key,fallback)=>{try{return JSON.parse(localStorage.getItem(key))||fallback}catch{return fallback}};
+const writeLocal=(key,value)=>localStorage.setItem(key,JSON.stringify(value));
+const audit=(action,detail='')=>{const log=readLocal('guidanceAuditLog',[]);log.push({time:new Date().toISOString(),action,detail});writeLocal('guidanceAuditLog',log.slice(-500))};
+
+const viewsWithoutSearch=['dashboard','reports','ai','appointments','settings'];
+
+function showView(v){
+  const titles={dashboard:'Guidance Office',students:'Students',ai:'AI Assistant',appointments:'Appointments',reports:'Reports',settings:'Settings'};
+  if(!Object.prototype.hasOwnProperty.call(titles,v))return;
+  document.querySelectorAll('.view').forEach(el=>el.classList.remove('active'));
+  if(v==='dashboard')document.querySelectorAll('.dashboard-view').forEach(el=>el.classList.add('active'));
+  else{
+    const target=$(v+'View');
+    if(target)target.classList.add('active');
+  }
+  document.querySelectorAll('.nav-item[data-view]').forEach(a=>a.classList.toggle('active',a.dataset.view===v));
+  $('pageTitle').textContent=titles[v];
+  $('searchBox').style.display=viewsWithoutSearch.includes(v)?'none':'';
+  $('searchInput').value='';
+  render();
+  if(v==='students')renderStudentRows();
+  if(v==='appointments')renderAppointments();
+}
+
+document.querySelectorAll('.nav-item[data-view]').forEach(a=>a.addEventListener('click',e=>{e.preventDefault();showView(a.dataset.view)}));
+document.querySelectorAll('[data-open-view]').forEach(b=>b.addEventListener('click',()=>showView(b.dataset.openView)));
+
+let lastReferencedStudent='';
+let appointments=readLocal('guidanceParentAppointments',[]);
+
+function saveAppointments(){
+  writeLocal('guidanceParentAppointments',appointments);
+}
+
+function buildParentSmsText(item){
+  const parentLabel=item.parentName?`Magandang araw po, ${item.parentName}.`:'Magandang araw po.';
+  const gradePart=item.grade?` (${item.grade})`:'';
+  const locPart=item.location||'Guidance Office';
+  return `${parentLabel} Mula ito sa Guidance Office. May naka-schedule po tayong pagpupulong tungkol kay ${item.student}${gradePart} kaugnay ng major violation (${item.violation}) sa ${item.date} ng ${item.time} sa ${locPart}. Paki-reply po upang kumpirmahin.`;
+}
+
+function analyzeSystemInsights(){
+  const counts={Pending:0,'Under Review':0,Completed:0};
+  const studentMap=new Map();
+  const violationFreq=new Map();
+  const punishmentFreq=new Map();
+  const gradeFreq=new Map();
+  const dates=[];
+
+  records.forEach(r=>{
+    const st=normalizeStatus(r.status);
+    counts[st]+=1;
+
+    if(r.date)dates.push(String(r.date).trim());
+
+    const sKey=getStudentKey(r.name);
+    if(sKey){
+      if(!studentMap.has(sKey)){
+        studentMap.set(sKey,{name:r.name.trim(),count:0,violations:[],statuses:[],openCount:0});
+      }
+      const entry=studentMap.get(sKey);
+      entry.count+=1;
+      if(r.violation)entry.violations.push(r.violation.trim());
+      entry.statuses.push(st);
+      if(st!=='Completed')entry.openCount+=1;
+    }
+
+    const vLabel=String(r.violation||'').trim();
+    if(vLabel){
+      const vKey=vLabel.toLowerCase();
+      violationFreq.set(vKey,{label:vLabel,count:(violationFreq.get(vKey)?.count||0)+1});
+    }
+
+    const pLabel=String(r.punishment||'').trim();
+    if(pLabel){
+      const pKey=pLabel.toLowerCase();
+      punishmentFreq.set(pKey,{label:pLabel,count:(punishmentFreq.get(pKey)?.count||0)+1});
+    }
+
+    const gLabel=String(r.grade||'').trim();
+    if(gLabel){
+      const gKey=gLabel.toLowerCase();
+      gradeFreq.set(gKey,{label:gLabel,count:(gradeFreq.get(gKey)?.count||0)+1});
+    }
+  });
+
+  const sortedDates=[...dates].sort();
+  const repeaters=Array.from(studentMap.values()).filter(s=>s.count>1).sort((a,b)=>b.count-a.count);
+  const topViolations=Array.from(violationFreq.values()).sort((a,b)=>b.count-a.count).slice(0,4);
+  const topPunishments=Array.from(punishmentFreq.values()).sort((a,b)=>b.count-a.count).slice(0,3);
+  const topGrades=Array.from(gradeFreq.values()).sort((a,b)=>b.count-a.count).slice(0,3);
+
+  const apptStudentKeys=new Set(appointments.map(a=>getStudentKey(a.student)).filter(Boolean));
+  const openCasesWithoutAppt=Array.from(studentMap.values())
+    .filter(s=>s.openCount>0&&!apptStudentKeys.has(getStudentKey(s.name)));
+  const apptsMissingPhone=appointments.filter(a=>!String(a.parentPhone||'').trim());
+
+  const pendingAppts=appointments.filter(a=>normalizeStatus(a.status)!=='Completed').length;
+  const completedAppts=appointments.filter(a=>normalizeStatus(a.status)==='Completed').length;
+  const auditLog=readLocal('guidanceAuditLog',[]);
+  const settings=readLocal('guidanceOfficeSettings',{});
+
+  return{
+    counts,
+    uniqueStudents:studentMap.size,
+    repeaters,
+    topViolations,
+    topPunishments,
+    topGrades,
+    earliestDate:sortedDates[0]||'—',
+    latestDate:sortedDates[sortedDates.length-1]||'—',
+    pendingAppts,
+    completedAppts,
+    openCasesWithoutAppt,
+    apptsMissingPhone,
+    auditCount:auditLog.length,
+    adminName:settings.name||'Guidance Staff',
+    defaultStatus:normalizeStatus(settings.defaultStatus||'Pending'),
+    isEditingActive:Boolean(editId)
+  };
+}
+
+function getLiveStatsText(){
+  const ins=analyzeSystemInsights();
+  const total=records.length;
+  const rate=total?Math.round(ins.counts.Completed/total*100)+'%':'0%';
+  const topV=ins.topViolations.length
+    ?ins.topViolations.map(v=>`<br>• ${escapeHtml(v.label)} (${v.count} case${v.count>1?'s':''})`).join('')
+    :'<br>• No violations recorded yet';
+
+  return `
+    <span class="chat-section-title">Live System Summary</span>
+    • <strong>Total Cases:</strong> ${total} (${ins.uniqueStudents} student${ins.uniqueStudents===1?'':'s'})<br>
+    • <strong>Status Breakdown:</strong> Pending: ${ins.counts.Pending} | Under Review: ${ins.counts['Under Review']} | Completed: ${ins.counts.Completed} (${rate})<br>
+    • <strong>Repeat Offenders:</strong> ${ins.repeaters.length} student${ins.repeaters.length===1?'':'s'}<br>
+    • <strong>Parent Appointments:</strong> ${appointments.length} total (${ins.pendingAppts} Pending, ${ins.completedAppts} Completed)
+    <span class="chat-section-title">Top Violations</span>${topV}
+  `;
+}
+
+function runFullSystemAnalysis(){
+  const ins=analyzeSystemInsights();
+  const total=records.length;
+  const rate=total?Math.round(ins.counts.Completed/total*100)+'%':'0%';
+
+  const topVHtml=ins.topViolations.length
+    ?ins.topViolations.map(v=>`${escapeHtml(v.label)} (${v.count})`).join(', ')
+    :'None yet';
+
+  const topPHtml=ins.topPunishments.length
+    ?ins.topPunishments.map(p=>`${escapeHtml(p.label)} (${p.count})`).join(', ')
+    :'None yet';
+
+  const topGHtml=ins.topGrades.length
+    ?ins.topGrades.map(g=>`${escapeHtml(g.label)} (${g.count})`).join(', ')
+    :'None yet';
+
+  const repHtml=ins.repeaters.length
+    ?ins.repeaters.slice(0,4).map(r=>`${escapeHtml(r.name)} (${r.count}x)`).join(', ')
+    :'No repeat offenders yet';
+
+  const gaps=[];
+  if(ins.openCasesWithoutAppt.length){
+    gaps.push(`${ins.openCasesWithoutAppt.length} student(s) with open cases have no parent appointment scheduled (${ins.openCasesWithoutAppt.slice(0,3).map(s=>escapeHtml(s.name)).join(', ')})`);
+  }
+  if(ins.apptsMissingPhone.length){
+    gaps.push(`${ins.apptsMissingPhone.length} appointment(s) are missing a parent phone number`);
+  }
+  if(ins.isEditingActive){
+    gaps.push('a record is currently loaded in the Edit form and has not been updated or cleared');
+  }
+  const gapsHtml=gaps.length
+    ?gaps.map(g=>`<br>• ⚠ ${g}`).join('')
+    :'<br>• No critical follow-up or data gaps detected.';
+
+  return{
+    text:`
+      <span class="chat-section-title">1. Records & Case Status</span>
+      • <strong>Total Records:</strong> ${total} cases across ${ins.uniqueStudents} student${ins.uniqueStudents===1?'':'s'} (${rate} Completed)<br>
+      • <strong>Status Counts:</strong> Pending: ${ins.counts.Pending} | Under Review: ${ins.counts['Under Review']} | Completed: ${ins.counts.Completed}<br>
+      • <strong>Date Span:</strong> ${escapeHtml(ins.earliestDate)} to ${escapeHtml(ins.latestDate)}
+      <span class="chat-section-title">2. Students, Sections & Violations</span>
+      • <strong>Repeat Offenders:</strong> ${repHtml}<br>
+      • <strong>Top Violations:</strong> ${topVHtml}<br>
+      • <strong>Top Actions/Punishments:</strong> ${topPHtml}<br>
+      • <strong>Most Active Grade/Class:</strong> ${topGHtml}
+      <span class="chat-section-title">3. Parent Appointments</span>
+      • <strong>Total Appointments:</strong> ${appointments.length} (Pending: ${ins.pendingAppts}, Completed: ${ins.completedAppts})
+      <span class="chat-section-title">4. Follow-Up Gaps & System State</span>
+      ${gapsHtml}<br>
+      • <strong>Admin & Storage:</strong> ${escapeHtml(ins.adminName)} (Default: ${escapeHtml(ins.defaultStatus)}) • Audit events: ${ins.auditCount} • Browser localStorage active
+    `,
+    actions:[
+      {label:'Open Students',view:'students'},
+      {label:'Open Appointments',view:'appointments'},
+      {label:'Open Reports',view:'reports'},
+      {label:'Go to Dashboard',view:'dashboard'}
+    ]
+  };
+}
+
+function tokenizeQuery(text){
+  const stop=new Set(['ilan','count','how','many','ano','sino','nasaan','find','search','look','lookup','show','get','check','what','is','who','record','records','student','estudyante','for','of','the','a','an','violation','violations','offense','offenses','punishment','status','date','grade','class','section','case','cases','details','info','tungkol','kay','ni','sa','mga','na','ang','may','pinakamaraming','repeat','offender','offenders','about','with','from','lahat','everything','full','system','analyze','analysis','pwede','ba','yung','ung','pano','paano','palitan']);
+  return String(text||'')
+    .toLowerCase()
+    .replace(/[^a-z0-9\s-]/g,' ')
+    .split(/\s+/)
+    .map(w=>w.trim())
+    .filter(w=>w.length>=2&&!stop.has(w));
+}
+
+function scoreStudentRecordMatch(record,tokens,fullQuery){
+  const name=String(record.name||'').toLowerCase();
+  const grade=String(record.grade||'').toLowerCase();
+  const violation=String(record.violation||'').toLowerCase();
+  const punishment=String(record.punishment||'').toLowerCase();
+  const status=normalizeStatus(record.status).toLowerCase();
+  const combined=`${name} ${grade} ${violation} ${punishment} ${status}`;
+
+  let score=0;
+  if(fullQuery.length>=2&&name.includes(fullQuery))score+=12;
+  tokens.forEach(tok=>{
+    if(name.includes(tok))score+=6;
+    if(violation.includes(tok))score+=4;
+    if(grade.includes(tok))score+=3;
+    if(punishment.includes(tok))score+=2;
+    if(status.includes(tok))score+=2;
+    if(combined.includes(tok))score+=1;
+  });
+  return score;
+}
+
+function findStudentOrRecordMatch(rawText){
+  const trimmed=rawText.trim();
+  const q=trimmed.toLowerCase();
+  const tokens=tokenizeQuery(q);
+  const effectiveTokens=tokens.length?tokens:(lastReferencedStudent?tokenizeQuery(lastReferencedStudent):[]);
+  if(!effectiveTokens.length)return null;
+
+  const scored=records
+    .map(r=>({record:r,score:scoreStudentRecordMatch(r,effectiveTokens,q)}))
+    .filter(item=>item.score>0)
+    .sort((a,b)=>b.score-a.score);
+
+  if(!scored.length)return null;
+
+  const topRecord=scored[0].record;
+  const topNameKey=getStudentKey(topRecord.name);
+  const nameMatchedStudents=Array.from(new Set(
+    records
+      .filter(r=>effectiveTokens.some(tok=>getStudentKey(r.name).includes(tok)))
+      .map(r=>r.name.trim())
+  ));
+
+  if(nameMatchedStudents.length>1&&!q.includes(topNameKey)){
+    const preview=nameMatchedStudents.slice(0,5).map(n=>`<br>• <strong>${escapeHtml(n)}</strong>`).join('');
+    return{
+      text:`<span class="chat-section-title">Multiple Students Matched "${escapeHtml(trimmed)}"</span>• Please specify the full student name or section:${preview}`,
+      actions:[{label:'Open Students',view:'students'}]
+    };
+  }
+
+  const primaryName=topRecord.name;
+  const allForStudent=records.filter(r=>getStudentKey(r.name)===topNameKey);
+  lastReferencedStudent=primaryName;
+
+  const studentAppts=appointments.filter(a=>getStudentKey(a.student)===topNameKey);
+  const apptHtml=studentAppts.length
+    ?`<br>• <strong>Parent Appointments:</strong> ${studentAppts.map(a=>`${escapeHtml(a.date)} ${escapeHtml(a.time)} [${escapeHtml(normalizeStatus(a.status))}]`).join(', ')}`
+    :'';
+
+  const itemsHtml=allForStudent.map((r,idx)=>
+    `<br>• <strong>Case #${idx+1}:</strong> ${escapeHtml(r.violation)} — <em>${escapeHtml(normalizeStatus(r.status))}</em> (Date: ${escapeHtml(r.date||'N/A')}, Action: ${escapeHtml(r.punishment||'N/A')})`
+  ).join('');
+
+  return{
+    text:`
+      <span class="chat-section-title">Student Violation Profile: ${escapeHtml(primaryName)}</span>
+      • <strong>Grade/Class:</strong> ${escapeHtml(allForStudent[allForStudent.length-1].grade||'N/A')}<br>
+      • <strong>Total Violations:</strong> ${allForStudent.length}
+      ${apptHtml}
+      ${itemsHtml}
+    `,
+    actions:[{label:'Open Students',view:'students'},{label:'Open Appointments',view:'appointments'},{label:'Go to Dashboard',view:'dashboard'}]
+  };
+}
+
+function searchRecordsBroader(rawText){
+  if(!records.length&&!appointments.length){
+    return{
+      text:'<span class="chat-section-title">No Records Found</span>• There are currently no saved student records or parent appointments in the system.<br>• You can add a new record from the <strong>Dashboard</strong>.',
+      actions:[{label:'Go to Dashboard',view:'dashboard'}]
+    };
+  }
+  const q=rawText.toLowerCase();
+
+  const specificMatch=findStudentOrRecordMatch(rawText);
+  if(specificMatch)return specificMatch;
+
+  let matched=[];
+  if(/\bpending\b/.test(q))matched=records.filter(r=>normalizeStatus(r.status)==='Pending');
+  else if(/\b(under review|review)\b/.test(q))matched=records.filter(r=>normalizeStatus(r.status)==='Under Review');
+  else if(/\b(resolved|completed)\b/.test(q))matched=records.filter(r=>normalizeStatus(r.status)==='Completed');
+
+  if(!matched.length){
+    const sample=records.slice(0,5).map(r=>
+      `<br>• <strong>${escapeHtml(r.name)}</strong> (${escapeHtml(r.grade||'N/A')}) — ${escapeHtml(r.violation)} [${escapeHtml(normalizeStatus(r.status))}]`
+    ).join('');
+    return{
+      text:`
+        <span class="chat-section-title">No Exact Match for "${escapeHtml(rawText.trim())}"</span>
+        • Try searching by student name, grade/section, violation, or status (Pending, Under Review, Completed).<br>
+        • Here are recent records in the system (${records.length} total):${sample||'<br>• No student records yet.'}
+      `,
+      actions:[{label:'Open Students',view:'students'},{label:'Go to Dashboard',view:'dashboard'}]
+    };
+  }
+
+  if(matched[0]?.name)lastReferencedStudent=matched[0].name;
+
+  const listHtml=matched.slice(0,6).map(r=>
+    `<br>• <strong>${escapeHtml(r.name)}</strong> (${escapeHtml(r.grade||'N/A')}) — ${escapeHtml(r.violation)} | Action: ${escapeHtml(r.punishment)} | Date: ${escapeHtml(r.date)} [${escapeHtml(normalizeStatus(r.status))}]`
+  ).join('');
+
+  return{
+    text:`<span class="chat-section-title">Matching Records (${matched.length})</span>${listHtml}`,
+    actions:[{label:'Open Students',view:'students'}]
+  };
+}
+
+function renderSuggestedTimes(dateStr){
+  const box=$('suggestedTimes');
+  if(!box)return;
+  if(!dateStr){
+    box.textContent='Select a date to check available conference time slots.';
+    return;
+  }
+  const slots=['08:30','09:30','10:30','13:30','14:30','15:30'];
+  const taken=new Set(
+    appointments
+      .filter(a=>a.date===dateStr&&normalizeStatus(a.status)!=='Completed')
+      .map(a=>a.time)
+  );
+  const available=slots.filter(s=>!taken.has(s));
+  box.innerHTML=available.length
+    ?`<strong>Available slots on ${escapeHtml(dateStr)}:</strong><br>${available.map(s=>`<button type="button" class="chat-quick-btn" data-pick-slot="${s}">${s}</button>`).join(' ')}`
+    :`<strong>No standard slots free on ${escapeHtml(dateStr)}.</strong> Try another date.`;
+}
+
+function renderAppointments(){
+  const body=$('apptTableBody');
+  if(!body)return;
+  body.innerHTML='';
+  if(!appointments.length){
+    body.innerHTML='<tr><td colspan="6" class="empty">No parent appointments scheduled yet</td></tr>';
+    return;
+  }
+  appointments.forEach((a,idx)=>{
+    const tr=document.createElement('tr');
+    const parentInfo=[a.parentName,a.parentPhone].filter(Boolean).join(' • ')||'—';
+    tr.innerHTML=`
+      <td><strong>${escapeHtml(a.student)}</strong></td>
+      <td>${escapeHtml(a.grade||'—')}</td>
+      <td>${escapeHtml(a.violation)}</td>
+      <td>${escapeHtml(parentInfo)}</td>
+      <td>${escapeHtml(a.date)} ${escapeHtml(a.time)}</td>
+      <td>${renderAppointmentStatusButtonsHtml(a.status,idx)}</td>
+    `;
+    body.appendChild(tr);
+  });
+}
+
+$('apptTableBody')?.addEventListener('click',e=>{
+  const btn=e.target.closest('[data-appt-status]');
+  if(!btn)return;
+  const idx=Number(btn.dataset.idx);
+  const item=appointments[idx];
+  if(!item)return;
+  const nextStatus=btn.dataset.apptStatus==='Completed'?'Completed':'Pending';
+  item.status=nextStatus;
+  saveAppointments();
+  audit('parent_appointment_status_updated',`${item.student} -> ${nextStatus}`);
+  renderAppointments();
+  renderSuggestedTimes($('apptDate')?.value||'');
+});
+
+$('apptDate')?.addEventListener('change',e=>renderSuggestedTimes(e.target.value));
+$('suggestedTimes')?.addEventListener('click',e=>{
+  const btn=e.target.closest('[data-pick-slot]');
+  if(btn&&$('apptTime'))$('apptTime').value=btn.dataset.pickSlot;
+});
+
+function getFormAppointmentPayload(){
+  return{
+    student:$('apptStudent')?.value.trim()||'',
+    grade:$('apptGrade')?.value.trim()||'',
+    violation:$('apptViolation')?.value.trim()||'',
+    parentName:$('apptParentName')?.value.trim()||'',
+    parentPhone:$('apptParentPhone')?.value.trim()||'',
+    date:$('apptDate')?.value||new Date().toISOString().slice(0,10),
+    time:$('apptTime')?.value||'09:00',
+    location:$('apptLocation')?.value.trim()||'Guidance Office',
+    status:'Pending'
+  };
+}
+
+$('generateSmsBtn')?.addEventListener('click',()=>{
+  const payload=getFormAppointmentPayload();
+  if(!payload.student||!payload.violation){
+    alert('Ilagay muna ang Student name at Major violation.');
+    return;
+  }
+  $('smsMessageBox').value=buildParentSmsText(payload);
+});
+
+$('requestApptBtn')?.addEventListener('click',()=>{
+  const payload=getFormAppointmentPayload();
+  if(!payload.student||!payload.violation||!payload.parentPhone){
+    alert('Ilagay ang Student name, Major violation, at Parent phone number.');
+    return;
+  }
+  const entry={...payload,id:Date.now().toString()};
+  appointments.push(entry);
+  saveAppointments();
+  audit('parent_violation_appointment_saved',`${entry.student} (${entry.parentPhone})`);
+  renderAppointments();
+  renderSuggestedTimes(entry.date);
+  $('smsMessageBox').value=buildParentSmsText(entry);
+  $('apptStudent').value='';
+  $('apptGrade').value='';
+  $('apptViolation').value='';
+  $('apptParentName').value='';
+  $('apptParentPhone').value='';
+  $('apptTime').value='';
+});
+
+$('sendSmsNowBtn')?.addEventListener('click',()=>{
+  const text=($('smsMessageBox')?.value||'').trim();
+  const phone=($('apptParentPhone')?.value||'').trim()||(appointments[appointments.length-1]?.parentPhone||'');
+  if(!text){
+    alert('Wala pang message para ipadala sa magulang.');
+    return;
+  }
+  if(phone){
+    const cleanPhone=phone.replace(/[^+\d]/g,'');
+    window.location.href=`sms:${encodeURIComponent(cleanPhone)}?body=${encodeURIComponent(text)}`;
+  }else if(navigator.clipboard?.writeText){
+    navigator.clipboard.writeText(text);
+    alert('Na-copy ang SMS message. Paki-paste sa messaging app at ilagay ang phone number ng magulang.');
+  }
+  audit('parent_sms_triggered',phone||'no-phone');
+});
+
+$('copySmsBtn')?.addEventListener('click',()=>{
+  const text=($('smsMessageBox')?.value||'').trim();
+  if(!text)return;
+  navigator.clipboard?.writeText(text);
+  alert('Na-copy ang message para sa magulang.');
+});
+
+$('refreshAppointmentsFormBtn')?.addEventListener('click',()=>{
+  $('apptStudent').value='';
+  $('apptGrade').value='';
+  $('apptViolation').value='';
+  $('apptParentName').value='';
+  $('apptParentPhone').value='';
+  $('apptDate').value='';
+  $('apptTime').value='';
+  $('apptLocation').value='Guidance Office';
+  $('smsMessageBox').value='';
+  appointments=readLocal('guidanceParentAppointments',[]);
+  renderAppointments();
+  renderSuggestedTimes('');
+});
+
+function scoreIntents(q){
+  const scores={
+    emergency:0,
+    fullSystem:0,
+    navigationGuide:0,
+    dashboardGuide:0,
+    studentsGuide:0,
+    settingsGuide:0,
+    repeaters:0,
+    appointmentsStatus:0,
+    appointmentsGuide:0,
+    crudGuide:0,
+    storageGuide:0,
+    systemOverview:0,
+    stats:0
+  };
+
+  if(/\b(immediate help|emergency|crisis|danger|saklolo|tulong|self harm|threat)\b/.test(q))scores.emergency+=10;
+
+  if(/\b(lahat|everything|full|buong|overall|complete|audit|analyze|suriin)\b/.test(q)&&/\b(system|sistema|records|all|lahat)\b/.test(q))scores.fullSystem+=11;
+  if(/analyze everything about the system/.test(q))scores.fullSystem+=12;
+
+  if(/\b(navigate|navigation|nav|tab|tabs|menu|sidebar|switch|pumunta|lipat|section|sections|page|pages)\b/.test(q))scores.navigationGuide+=10;
+
+  if(/\b(dashboard|home|summary cards|stat cards|delete all)\b/.test(q))scores.dashboardGuide+=10;
+
+  if(/\b(students|student tab|student view|violation count|badge|badges|repeat badge)\b/.test(q))scores.studentsGuide+=10;
+
+  if(/\b(setting|settings|admin name|display name|default status|sign out|logout)\b/.test(q))scores.settingsGuide+=10;
+  if(/\b(palitan|baguhin|change|edit|update|rename)\b/.test(q)&&/\b(admin|name|pangalan|profile|staff)\b/.test(q))scores.settingsGuide+=11;
+
+  if(/\b(pinakamaraming|repeat|ulit|multiple|2nd|3rd|frequently|madalas|most violations)\b/.test(q))scores.repeaters+=7;
+  if(/\b(violation|violations|offense|offenses|student|estudyante)\b/.test(q)&&scores.repeaters>0)scores.repeaters+=4;
+
+  if(/\b(appointment|appointments|schedule|parent|magulang)\b/.test(q)){
+    if(/\b(pending|completed|list|show|check|status|upcoming|scheduled|who|sino|ilan|tingnan)\b/.test(q))scores.appointmentsStatus+=8;
+    if(/\b(paano|how|sms|phone|text|message|guide|mag-schedule|magpadala)\b/.test(q))scores.appointmentsGuide+=8;
+    else scores.appointmentsStatus+=4;
+  }
+
+  if(/\b(add|edit|update|clear|delete all|magdagdag|mag-edit|mag-update)\b/.test(q)&&/\b(how|paano|guide|steps|button|form|dashboard|gumagana)\b/.test(q))scores.crudGuide+=9;
+
+  if(/\b(localstorage|storage|save|naka-save|saan|where|export|csv)\b/.test(q))scores.storageGuide+=9;
+
+  if(/\b(analyze|system|paano gumagana|how does|features|tabs|modules|report|reports)\b/.test(q))scores.systemOverview+=7;
+
+  if(/\b(stat|stats|summary|count|how many|ilan|total|pending|resolved|completed|under review)\b/.test(q))scores.stats+=6;
+
+  return Object.entries(scores).sort((a,b)=>b[1]-a[1]);
+}
+
+function generateAssistantReply(rawInput){
+  const text=rawInput.trim();
+  const q=text.toLowerCase();
+  const ranked=scoreIntents(q);
+  const [bestIntent,bestScore]=ranked[0];
+
+  if(bestIntent==='emergency'&&bestScore>=10){
+    return{
+      text:'<span class="chat-section-title">Immediate Help & Safety</span>• If there is an immediate safety concern or crisis, contact a trusted adult, school counselor/administrator, or local emergency services right away.',
+      actions:[]
+    };
+  }
+
+  if(bestIntent==='fullSystem'&&bestScore>=10){
+    return runFullSystemAnalysis();
+  }
+
+  if(bestIntent==='navigationGuide'&&bestScore>=10){
+    return{
+      text:`
+        <span class="chat-section-title">System Navigation & Tabs Guide</span>
+        • <strong>Sidebar Menu:</strong> Click any item on the left navigation bar to switch views: <strong>Dashboard</strong>, <strong>Students</strong>, <strong>AI Assistant</strong>, <strong>Appointments</strong>, <strong>Reports</strong>, or <strong>Settings</strong>.<br>
+        • <strong>Quick Jump Buttons:</strong> You can also use the action buttons inside assistant replies or click the quick buttons below to jump straight to a section.<br>
+        • <strong>Responsive Layout:</strong> On smaller screens, the sidebar compacts into icons while keeping every section accessible.
+      `,
+      actions:[
+        {label:'Dashboard',view:'dashboard'},
+        {label:'Students',view:'students'},
+        {label:'Appointments',view:'appointments'},
+        {label:'Reports',view:'reports'},
+        {label:'Settings',view:'settings'}
+      ]
+    };
+  }
+
+  if(bestIntent==='dashboardGuide'&&bestScore>=10){
+    const ins=analyzeSystemInsights();
+    return{
+      text:`
+        <span class="chat-section-title">Dashboard Overview & Controls</span>
+        • <strong>Summary Cards:</strong> Track <strong>Total Records</strong> (${records.length}), <strong>Pending</strong> (${ins.counts.Pending}), <strong>Completed</strong> (${ins.counts.Completed}), and <strong>Under Review</strong> (${ins.counts['Under Review']}) in real time.<br>
+        • <strong>Records Table & Form:</strong> Add new cases on the right form, click <strong>Edit</strong> on any row to load it into the form, click <strong>Update</strong> to save edits, or use <strong>Clear</strong> / <strong>Delete All</strong>.
+      `,
+      actions:[{label:'Go to Dashboard',view:'dashboard'},{label:'Open Students',view:'students'}]
+    };
+  }
+
+  if(bestIntent==='studentsGuide'&&bestScore>=10){
+    const ins=analyzeSystemInsights();
+    return{
+      text:`
+        <span class="chat-section-title">Students View & Violation Badges</span>
+        • <strong>Student Records & Counts:</strong> Lists recorded cases alongside a color-coded <strong>Violation Count</strong> badge showing how many violations a student has across the system (${ins.repeaters.length} repeat offender${ins.repeaters.length===1?'':'s'} currently).<br>
+        • <strong>Status & Details:</strong> Displays each student's grade/class, violation, required punishment/action, date, and case status badge.
+      `,
+      actions:[{label:'Open Students',view:'students'},{label:'Go to Dashboard',view:'dashboard'}]
+    };
+  }
+
+  if(bestIntent==='settingsGuide'&&bestScore>=10){
+    const currentAdmin=$('adminNameInput')?.value.trim()||'Guidance Staff';
+    const currentDefault=normalizeStatus($('defaultStatusInput')?.value||'Pending');
+    return{
+      text:`
+        <span class="chat-section-title">Administrator Settings & Changing Admin Name</span>
+        • <strong>Current Settings:</strong> Display name is <strong>${escapeHtml(currentAdmin)}</strong> and default record status is <strong>${escapeHtml(currentDefault)}</strong>.<br>
+        • <strong>How to Change Admin Name:</strong> Open <strong>Settings</strong> in the left sidebar, type the new name in the <strong>Display name</strong> field, and click <strong>Save settings</strong>. This immediately updates the sidebar profile name.<br>
+        • <strong>Default Status & Sign Out:</strong> You can also choose the default status for new student records or click <strong>Sign out</strong> to lock the session.
+      `,
+      actions:[{label:'Open Settings',view:'settings'}]
+    };
+  }
+
+  if(bestIntent==='repeaters'&&bestScore>=7){
+    const ins=analyzeSystemInsights();
+    if(!ins.repeaters.length){
+      return{
+        text:'<span class="chat-section-title">Repeat Offenders Analysis</span>• Currently, there are no students with more than 1 recorded violation in the system.',
+        actions:[{label:'Open Students',view:'students'}]
+      };
+    }
+    const items=ins.repeaters.map(r=>
+      `<br>• <strong>${escapeHtml(r.name)}</strong>: ${r.count} violations (${escapeHtml(r.violations.join(', '))})`
+    ).join('');
+    return{
+      text:`<span class="chat-section-title">Repeat Offenders (${ins.repeaters.length})</span>${items}`,
+      actions:[{label:'Open Students',view:'students'},{label:'Go to Dashboard',view:'dashboard'}]
+    };
+  }
+
+  if(bestIntent==='appointmentsStatus'&&bestScore>=4){
+    const filteredAppts=/\bcompleted\b/.test(q)
+      ?appointments.filter(a=>normalizeStatus(a.status)==='Completed')
+      :/\bpending\b/.test(q)
+        ?appointments.filter(a=>normalizeStatus(a.status)!=='Completed')
+        :appointments;
+
+    if(!filteredAppts.length){
+      return{
+        text:'<span class="chat-section-title">Parent Appointments</span>• There are no matching parent appointments scheduled right now.',
+        actions:[{label:'Open Appointments',view:'appointments'}]
+      };
+    }
+    const list=filteredAppts.slice(0,6).map(a=>
+      `<br>• <strong>${escapeHtml(a.student)}</strong> (${escapeHtml(a.parentPhone||'no phone')}) — ${escapeHtml(a.violation)} | ${escapeHtml(a.date)} ${escapeHtml(a.time)} [${escapeHtml(normalizeStatus(a.status))}]`
+    ).join('');
+    return{
+      text:`<span class="chat-section-title">Parent Appointments (${filteredAppts.length})</span>${list}`,
+      actions:[{label:'Open Appointments',view:'appointments'}]
+    };
+  }
+
+  if(bestIntent==='appointmentsGuide'&&bestScore>=8){
+    return{
+      text:`
+        <span class="chat-section-title">Parent Appointments & SMS Guide</span>
+        • <strong>Schedule:</strong> Enter the Student name, Grade/Section, Major violation, Parent name & phone number, Date, and Time.<br>
+        • <strong>Save & SMS:</strong> Click <strong>Save Schedule</strong>, then use <strong>Generate Parent SMS</strong> or <strong>Send via Phone (SMS)</strong>.<br>
+        • <strong>Status Toggle:</strong> In the table below, click <strong>Pending</strong> (orange) or <strong>Completed</strong> (green) to update the conference status.
+      `,
+      actions:[{label:'Open Appointments',view:'appointments'}]
+    };
+  }
+
+  if(bestIntent==='crudGuide'&&bestScore>=9){
+    return{
+      text:`
+        <span class="chat-section-title">How Add, Edit, and Update Work on the Dashboard</span>
+        • <strong>Add Record:</strong> Fill out the form on the right and click <strong>Add Record</strong>.<br>
+        • <strong>Edit Record:</strong> Click <strong>Edit</strong> on any table row to load its details into the form.<br>
+        • <strong>Update / Clear:</strong> Click <strong>Update</strong> to save your changes, or <strong>Clear</strong> to reset the form.
+      `,
+      actions:[{label:'Go to Dashboard',view:'dashboard'}]
+    };
+  }
+
+  if(bestIntent==='storageGuide'&&bestScore>=9){
+    return{
+      text:`
+        <span class="chat-section-title">Data Storage & CSV Export</span>
+        • <strong>Browser Storage:</strong> Student records, parent appointments, settings, and audit logs are saved locally in your browser's <code>localStorage</code>.<br>
+        • <strong>Export CSV:</strong> Open <strong>Reports</strong> and click <strong>Export CSV</strong> to download <code>guidance-records.csv</code>, or click <strong>Print Report</strong> for a printable copy.
+      `,
+      actions:[{label:'Open Reports',view:'reports'},{label:'Open Settings',view:'settings'}]
+    };
+  }
+
+  const specificRecordReply=findStudentOrRecordMatch(text);
+  if(specificRecordReply)return specificRecordReply;
+
+  if(bestIntent==='systemOverview'&&bestScore>=7){
+    return runFullSystemAnalysis();
+  }
+
+  if(bestIntent==='stats'&&bestScore>=6){
+    return{
+      text:getLiveStatsText(),
+      actions:[{label:'Open Reports',view:'reports'},{label:'Open Students',view:'students'}]
+    };
+  }
+
+  return searchRecordsBroader(text);
+}
+
+function appendMessage(sender,text,actions=[]){
+  const box=$('chatMessages');
+  if(!box)return;
+  const div=document.createElement('div');
+  div.className=`chat-message ${sender}`;
+  div.innerHTML=text;
+  if(actions.length){
+    const wrap=document.createElement('div');
+    wrap.className='chat-quick-actions';
+    actions.forEach(a=>{
+      const b=document.createElement('button');
+      b.type='button';
+      b.className='chat-quick-btn';
+      b.textContent=a.label;
+      b.addEventListener('click',()=>showView(a.view));
+      wrap.appendChild(b);
+    });
+    div.appendChild(wrap);
+  }
+  box.appendChild(div);
+  box.scrollTop=box.scrollHeight;
+}
+
+function sendChatMessage(overrideText){
+  const input=$('chatInput');
+  const msg=(overrideText??input?.value??'').trim();
+  if(!msg)return;
+  appendMessage('user',escapeHtml(msg));
+  if(!overrideText&&input)input.value='';
+  const reply=generateAssistantReply(msg);
+  appendMessage('bot',reply.text,reply.actions);
+  audit('ai_chat',msg);
+}
+
+$('chatSendBtn')?.addEventListener('click',()=>sendChatMessage());
+$('chatInput')?.addEventListener('keydown',e=>{
+  if(e.key==='Enter'){
+    e.preventDefault();
+    sendChatMessage();
+  }
+});
+document.querySelectorAll('.suggestion[data-question]').forEach(btn=>{
+  btn.addEventListener('click',()=>sendChatMessage(btn.dataset.question));
+});
+$('clearChatBtn')?.addEventListener('click',()=>{
+  const box=$('chatMessages');
+  if(!box)return;
+  const first=box.firstElementChild;
+  box.innerHTML='';
+  if(first)box.appendChild(first);
+});
+$('refreshChatBtn')?.addEventListener('click',()=>{
+  load();
+  appointments=readLocal('guidanceParentAppointments',[]);
+  render();
+  renderAppointments();
+  appendMessage('bot',runFullSystemAnalysis().text,[{label:'Go to Dashboard',view:'dashboard'}]);
+});
+
+function runSearch(){
+  const term=($('searchInput')?.value||'').trim().toLowerCase();
+  if(!term){
+    render(records);
+    return;
+  }
+  const filtered=records.filter(r=>
+    [r.name,r.grade,r.violation,r.punishment,r.date,normalizeStatus(r.status)]
+      .some(val=>String(val||'').toLowerCase().includes(term))
+  );
+  render(filtered);
+}
+
+$('searchInput')?.addEventListener('input',runSearch);
+$('searchBtn')?.addEventListener('click',runSearch);
+
+load();
+appointments=readLocal('guidanceParentAppointments',[]);
+render();
+renderAppointments();
+</script>
+</body>
+</html>
